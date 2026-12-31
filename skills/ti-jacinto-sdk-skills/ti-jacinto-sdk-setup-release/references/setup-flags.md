@@ -1,8 +1,8 @@
 # setup_psdk_rtos.sh flags
 
 From the script in `sdk_builder/scripts/` and the vision apps "Build Environment Setup"
-page. Run `./sdk_builder/scripts/setup_psdk_rtos.sh --help` in the installed SDK to confirm
-the flags for that version.
+page. Run `SOC=<soc> ./sdk_builder/scripts/setup_psdk_rtos.sh --help` in the installed SDK to confirm
+the flags for that version (it only prints the usage).
 
 | Flag | Effect | Use when |
 |---|---|---|
