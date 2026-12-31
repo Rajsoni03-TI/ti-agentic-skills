@@ -10,8 +10,9 @@ Usage: memmap-check.py [--psdk-path DIR] [--soc SOC] [--header FILE] [--dtbo FIL
 Checks:
   1. every NAME_ADDR has a NAME_SIZE and the reverse
   2. regions that must not overlap do not: the DDR regions in the 32-bit window and the 64-bit window
-     are checked separately, on the entries whose name starts with DDR_ or IPC/LOG/OBJ/ETH names; regions
-     that the header itself defines as per-core views of the same memory (C7x heaps) are listed, not failed
+     are checked separately. Overlaps the SDK's header has on purpose are not reported: a core's _DTS
+     carve-out holding its own regions, DDR_SHARED_MEM holding its HOSTn parts, per-core views of the
+     same C7x memory (DDR_C7X_x_y_* is core x's view of core y's) and each core's own L2 SRAM
   3. with a dtbo (read with dtc): (a) every header IPC and DTS region lies inside the union of the
      overlay's "vision-apps-*" reserved-memory nodes, and every overlay node lies inside header regions
      (the overlay may merge or split regions; only uncovered memory is reported); (b) each per-core label
@@ -39,6 +40,8 @@ LABEL_RE = re.compile(r'^\s*(vision_apps_[A-Za-z0-9_]+)\s*=\s*"([^"]+)";')
 R5_LABEL_RE = re.compile(r"^vision_apps_(mcu|main)_r5fss(\d)_core(\d)_(dma_)?memory_region$")
 C7_LABEL_RE = re.compile(r"^vision_apps_c71_(\d)_(dma_)?memory_region$")
 NODE_RE = re.compile(r"^\s*(vision-apps-[A-Za-z0-9_-]+)@([0-9a-f]+)\s*\{")
+C7_VIEW_RE = re.compile(r"^DDR_C7X_\d_(\d)_")
+LOCAL_RAM_RE = re.compile(r"^(L\dRAM_C\d+x_)\d")
 REG_RE = re.compile(r"reg\s*=\s*<([^>]+)>")
 WINDOW_32 = 0x1_0000_0000
 
@@ -86,6 +89,37 @@ def expected_header_names(label):
     return None
 
 
+def nested_by_design(outer, inner):
+    """A core's _DTS carve-out holds its own regions; shared memory holds its per-host parts."""
+    if outer.endswith("_DTS"):
+        core = outer[:-len("_DTS")]
+        return inner == core or inner.startswith(core + "_")
+    match = re.fullmatch(r"DDR_SHARED_MEM(_PHYS)?", outer)
+    return bool(match) and bool(re.fullmatch(r"DDR_SHARED_MEM_HOST\d" + (match.group(1) or ""), inner))
+
+
+def shared_name(name):
+    """Names that differ only in which core is looking map to one name."""
+    # DDR_C7X_2_1_*_PHYS is C7x_2's name for C7x_1's memory; L2RAM_C66x_N is each core's own SRAM.
+    return LOCAL_RAM_RE.sub(r"\1", C7_VIEW_RE.sub(r"DDR_C7X_\1_", name))
+
+
+def bad_overlaps(regions):
+    """Yield each pair of (name, (addr, size)) that overlaps and is not meant to."""
+    ordered = sorted(((n, v) for n, v in regions.items() if v[1]), key=lambda kv: (kv[1][0], -kv[1][1], kv[0]))
+    for i, (n1, (a1, s1)) in enumerate(ordered):
+        for n2, (a2, s2) in ordered[i + 1:]:
+            if a2 >= a1 + s1:
+                break
+            if (a1, s1) == (a2, s2) and shared_name(n1) == shared_name(n2):
+                continue
+            if a2 + s2 <= a1 + s1 and nested_by_design(n1, n2):
+                continue
+            if (a1, s1) == (a2, s2) and nested_by_design(n2, n1):
+                continue
+            yield (n1, (a1, s1)), (n2, (a2, s2))
+
+
 def analyse(regions, nodes, labels=None):
     out = []
 
@@ -103,26 +137,22 @@ def analyse(regions, nodes, labels=None):
 
     shared_views = [n for n in full if re.search(r"DDR_C7X_\d(_\d)?_(LOCAL_HEAP|SCRATCH)", n) and not n.endswith("_PHYS")]
     check = {n: v for n, v in full.items() if n not in shared_views and not n.endswith("_PHYS")}
-    ordered = sorted(check.items(), key=lambda kv: kv[1][0])
     overlaps = 0
-    for (n1, (a1, s1)), (n2, (a2, s2)) in zip(ordered, ordered[1:]):
-        if a1 + s1 > a2 and s1 and s2:
-            overlaps += 1
-            add("PROBLEM", f"{n1} [{hexs(a1)}, {hexs(a1 + s1)}) overlaps {n2} [{hexs(a2)}, {hexs(a2 + s2)})")
+    for (n1, (a1, s1)), (n2, (a2, s2)) in bad_overlaps(check):
+        overlaps += 1
+        add("PROBLEM", f"{n1} [{hexs(a1)}, {hexs(a1 + s1)}) overlaps {n2} [{hexs(a2)}, {hexs(a2 + s2)})")
     if not overlaps:
-        add("ok", f"no overlaps among {len(check)} region(s) (adjacent ones checked after sorting by address)")
+        add("ok", f"no unexpected overlaps among {len(check)} region(s)")
     if shared_views:
         add("info", f"{len(shared_views)} per-core C7x heap and scratch view(s) not overlap-checked here: "
                     "the header gives several cores the same virtual window and maps each to its own *_PHYS region")
     phys = {n: v for n, v in full.items() if n.endswith("_PHYS")}
-    pord = sorted(phys.items(), key=lambda kv: kv[1][0])
     pover = 0
-    for (n1, (a1, s1)), (n2, (a2, s2)) in zip(pord, pord[1:]):
-        if a1 + s1 > a2 and s1 and s2:
-            pover += 1
-            add("PROBLEM", f"{n1} overlaps {n2} in the physical window")
+    for (n1, _), (n2, _) in bad_overlaps(phys):
+        pover += 1
+        add("PROBLEM", f"{n1} overlaps {n2} in the physical window")
     if phys and not pover:
-        add("ok", f"no overlaps among {len(phys)} *_PHYS region(s)")
+        add("ok", f"no unexpected overlaps among {len(phys)} *_PHYS region(s)")
 
     if nodes is not None:
         node_spans = sorted((a, a + sz, n) for n, (a, sz) in nodes.items())

@@ -34,6 +34,26 @@ hdr A 0x1000 0x1000 B 0x2000 0x1000
 rc="$(run --header "$tmp/h.h" --soc j784s4)"
 expect "adjacent regions are not an overlap" '[ "$rc" = "0" ]'
 
+# Overlaps the SDK headers have on purpose.
+hdr DDR_MCU1_0_DTS 0x1000 0x3000 DDR_MCU1_0_RESOURCE_TABLE 0x1000 0x400 DDR_MCU1_0 0x1400 0x2C00 \
+    DDR_SHARED_MEM 0x8000 0x2000 DDR_SHARED_MEM_HOST0 0x8000 0x1000 DDR_SHARED_MEM_HOST1 0x9000 0x1000 \
+    DDR_C7X_1_SCRATCH_PHYS 0x880000000 0x1000 DDR_C7X_2_1_SCRATCH_PHYS 0x880000000 0x1000 \
+    L2RAM_C66x_1 0x800000 0x1000 L2RAM_C66x_2 0x800000 0x1000
+rc="$(run --header "$tmp/h.h" --soc j784s4)"
+expect "carve-outs, shared-memory parts, C7x views and local SRAM are not problems" '[ "$rc" = "0" ]'
+
+hdr DDR_MCU1_0_DTS 0x1000 0x3000 DDR_MCU2_0 0x2000 0x400
+rc="$(run --header "$tmp/h.h" --soc j784s4)"
+expect "another core inside a carve-out is a PROBLEM" '[ "$rc" = "1" ]'
+
+hdr DDR_MCU1_0_DTS 0x1000 0x3000 DDR_MCU1_0 0x2000 0x4000
+rc="$(run --header "$tmp/h.h" --soc j784s4)"
+expect "a region that sticks out of its carve-out is a PROBLEM" '[ "$rc" = "1" ]'
+
+hdr DDR_C7X_1_SCRATCH_PHYS 0x880000000 0x1000 DDR_C7X_2_SCRATCH_PHYS 0x880000000 0x1000
+rc="$(run --header "$tmp/h.h" --soc j784s4)"
+expect "two cores' own scratch at one address is a PROBLEM" '[ "$rc" = "1" ]'
+
 printf '#define ONLY_ADDR (0x10u)\n' >"$tmp/h.h"
 rc="$(run --header "$tmp/h.h" --soc j784s4)"
 expect "a region with only ADDR is a PROBLEM" '[ "$rc" = "1" ] && grep -q "ONLY has only ADDR" "$tmp/out.txt"'
