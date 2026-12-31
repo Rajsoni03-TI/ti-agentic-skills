@@ -11,7 +11,7 @@ import re
 import sys
 
 KEYWORDS = re.compile(
-    r"\b(jacinto|psdk|sdk|tda4|j7\d\d[a-z0-9]*|j722s|tiboot3|tispl|u-boot|uenv|evm|sd card|sd_card|"
+    r"\b(jacinto|psdk|sdk|tda4\w*|j7\d\d[a-z0-9]*|j722s|tiboot3|tispl|u-boot|uenv|evm|sd card|sd_card|"
     r"tidl|vision app|vx_app|remote core|rproc|r5f|c7x|c66|qnx|make sdk|sdk_builder|sdk_clean|"
     r"sdk_scrub|firmware|serial|ttyusb|boot switch|memory map|app_mem_map|tiovx|ipc|workarea|repo sync|devmem|power cycle|relay)\b",
     re.IGNORECASE,
