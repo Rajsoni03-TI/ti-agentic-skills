@@ -43,7 +43,9 @@ connector. Ask before the first capture on a board that is running something the
    and whether another process on this host already has it open. A group of four is an EVM bridge; a single
    or two-port device (a debug probe, an ESP, an XDS110) is something else. If two four-port groups
    exist, ask the user which cable goes to the EVM, or unplug and replug it and list again.
-2. **Pick the port with the user**, and say which port of the four it is. The Linux and RTOS A-core console
+2. **Pick the port with the user**, and say which port of the four it is. If the user already named a port
+   path (a `/dev` node, a udev link or a port from a terminal server), use it as given, even when step 1 lists
+   nothing, and go to step 4. The Linux and RTOS A-core console
    is port 0 for j721e, j721s2, j742s2 and j784s4, and port 2 for j722s (EVM setup pages). The MCU-domain
    ports (port 0 is the Cortex-M4F on j784s4, j721s2 and j742s2, or the DMSC on j721e; port 1 is the MCU R5F)
    carry remote-core output; see `references/evm-boot.md`.

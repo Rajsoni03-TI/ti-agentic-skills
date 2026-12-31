@@ -40,5 +40,13 @@ with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory(dir=Path.
     expect("the repository is read-only", not (ROOT / "sandbox_probe").exists(), res.stderr)
     expect("no serial or block devices and no ssh keys are visible", res.stdout.strip() == "", res.stdout)
 
+    # A Unix socket works through a read-only mount; Docker's or systemd's would be a way out.
+    sockets = "for s in /run/docker.sock /var/run/docker.sock /run/user/*/bus /run/snapd.socket " \
+              "/var/snap/lxd/common/lxd/unix.socket /var/lib/lxd/unix.socket; do [ -S \"$s\" ] && echo \"$s\"; done; true"
+    res = subprocess.run(run_evals.sandboxed(["sh", "-c", sockets], work), capture_output=True, text=True,
+                         check=False, timeout=60)
+    expect("no Docker, LXD or systemd socket is reachable", res.returncode == 0 and res.stdout.strip() == "",
+           res.stdout + res.stderr)
+
 print(f"\n{fails} failure(s)")
 sys.exit(1 if fails else 0)

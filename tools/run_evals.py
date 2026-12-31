@@ -117,15 +117,27 @@ def host_has(need, sdk, workarea=None):
 def sandboxed(cmd, workdir, readable=()):
     """Wrap cmd in bubblewrap: the whole filesystem is read-only except the eval's own folder, so nothing a
     model runs can change an SDK tree, whatever the tool permissions let through. No serial or block devices
-    are visible, ~/.ssh is hidden, and Claude gets a private config folder (no user skills, plugins or MCP)."""
+    are visible, ~/.ssh is hidden, and Claude gets a private config folder (no user skills, plugins or MCP).
+
+    A read-only mount does not stop connections to Unix sockets, and Docker's, LXD's or systemd's would let a
+    model write anywhere, so /run and the LXD folders are hidden. The network is shared with the host (the
+    model API needs it), so services listening there stay reachable: this guards against mistakes, not
+    against a hostile model."""
     config = workdir / "claude-config"
     config.mkdir(exist_ok=True)
     settings = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
     if settings.is_file():
         shutil.copy(settings, config / "settings.json")
     ticket = os.environ.get("KRB5CCNAME", f"/tmp/krb5cc_{os.getuid()}").removeprefix("FILE:")
-    box = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp"]
-    for path in (str(ROOT), ticket, *readable):
+    box = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp", "--tmpfs", "/run"]
+    for path in ("/var/lib/lxd", "/var/snap/lxd"):
+        if Path(path).is_dir():
+            box += ["--tmpfs", path]
+    for name in ("DBUS_SESSION_BUS_ADDRESS", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK", "DOCKER_HOST", "DISPLAY",
+                 "WAYLAND_DISPLAY", "VSCODE_IPC_HOOK_CLI"):
+        box += ["--unsetenv", name]
+    # /etc/resolv.conf often points into /run.
+    for path in ("/run/systemd/resolve", str(ROOT), ticket, *readable):
         if path:
             box += ["--ro-bind-try", str(path), str(path)]
     if (Path.home() / ".ssh").is_dir():
