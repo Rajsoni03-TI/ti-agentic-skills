@@ -61,8 +61,8 @@ script also runs the SRV car-model download only for names ending `_<n>_<n>_<n>.
    `mmalib` extraction and `linux-devkit.sh` rename, which `setup.sh` otherwise performs.
    This repeats logic from `setup.sh` and is easy to get wrong; prefer option 2.
 
-Flag meanings are in the release skill's `references/setup-flags.md` (the script is the
-same in both tracks); run `./sdk_builder/scripts/setup_psdk_rtos.sh --help` to confirm.
+`./sdk_builder/scripts/setup_psdk_rtos.sh --help` lists what each flag means (the script is the same
+in both flows; `ti-jacinto-sdk-setup-release`, if installed, explains them in more detail).
 
 ## Size reference (12.01.00.01, j784s4)
 
