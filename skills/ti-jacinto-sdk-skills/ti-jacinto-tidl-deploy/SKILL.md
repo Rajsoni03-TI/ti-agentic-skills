@@ -51,7 +51,8 @@ known. For an import: the model file and its framework (ONNX, TFLite, Caffe, or 
    `psdkra/tidl_models` and `tivx/tidl_models`.
 3. **For your own model,** the SDK ships the TIDL import tools in `c7x-mma-tidl/tidl_tools/` (`tidl_model_import.out`
    and the ONNX, TFLite and relay importers, `tidl_model_secure.out`, `ti_cnnperfsim.out` and the TIDL runtime
-   libraries). In a fresh checkout those entries are links to build outputs. `scripts/tidl-models-check.py --tools`
+   libraries). In a fresh checkout those entries are links to build outputs.
+   `python3 scripts/tidl-models-check.py --root <root> --soc <soc> --psdk-path <sdk> --tools`
    reports each as present or "not built yet". The SDK's make target that produces them is
    `make tidl_pc_tools` (`makefile_tidl_mmalib.mak`): it builds the PC-emulation RTOS pieces, TIOVX and the TIDL PC
    libraries and packs `tidl_tools.tar.gz` into the SDK root. It needs the host libraries that

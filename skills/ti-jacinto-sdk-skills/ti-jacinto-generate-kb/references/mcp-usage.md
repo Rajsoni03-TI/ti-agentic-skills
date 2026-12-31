@@ -49,7 +49,8 @@ Release notes are in the RTOS and QNX sets as `release_notes_<MM_mm_pp>_<soc>`, 
 
 ## Without the MCP
 
-Hosted page URL pattern, from `scripts/resolve-versions.py docs-url --soc <soc> --os <os>`:
+Hosted page URL pattern (`resolve-versions.py docs-url --soc <soc> --os <os>`, in the select and setup
+skills, prints it):
 
 ```
 RTOS : https://software-dl.ti.com/jacinto7/esd/processor-sdk-rtos-<soc>/<ver>/exports/docs/psdk_rtos/docs/user_guide/<page>.html

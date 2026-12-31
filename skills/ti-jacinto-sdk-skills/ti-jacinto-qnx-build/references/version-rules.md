@@ -26,7 +26,7 @@ GitHub is CICD, a `.repo/` folder is a dev workarea.
    (`MM_mm_pp`, the series). The last field is per package and differs. Example for j784s4 at
    11.02.02: RTOS `11_02_02_04`, Linux `11_02_02_05`, QNX `11_02_02_03`; at 10.01.00: RTOS
    `10_01_00_04`, Linux `10_01_00_05`, QNX `10_01_00_04`. Resolve each package separately
-   (`scripts/resolve-versions.py releases --soc <soc> --all`); never assume they match.
+   (`resolve-versions.py releases --soc <soc> --all`; see "Older releases" below); never assume they match.
 3. Release: ask which series the user needs. An older series is a normal choice (a product
    already shipped on 9.x or 10.x). Do not move a user to a newer series on your own, because
    packages of different series do not mix. A QNX build needs the RTOS package of the same series
@@ -61,7 +61,8 @@ GitHub is CICD, a `.repo/` folder is a dev workarea.
 
 ## Releases found on ti.com (9.x to 11.x)
 
-`scripts/resolve-versions.py releases --all` prints every series with hosted docs, per SoC and
+`resolve-versions.py releases --all` (in the `scripts/` folder of the select and setup skills; use the docs
+MCP or the download page if this skill does not have it) prints every series with hosted docs, per SoC and
 package. Series seen across the five SoCs: 9.0.0, 9.0.1, 9.1.0, 9.2.0, 10.0.0, 10.1.0, 11.0.0,
 11.1.0, 11.1.1, 11.2.0, 11.2.1 and 11.2.2. Not every SoC has every series:
 
