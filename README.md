@@ -13,6 +13,7 @@ The project starts with **TI Processor SDK Linux for Sitara MPUs** and the **TI 
 - **Skill catalog:** [docs/CATALOG.md](docs/CATALOG.md)
 - **Installation guide:** [docs/install.md](docs/install.md)
 - **Linux SDK overview, use cases and demo:** [docs/linux-sdk-guide.md](docs/linux-sdk-guide.md)
+- **Jacinto (TDA4x) SDK skills, setup and workflow:** [docs/jacinto-sdk-guide.md](docs/jacinto-sdk-guide.md)
 - **Contribution guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
@@ -41,6 +42,8 @@ The initial release includes the following components.
 | TI Processor SDK Documentation MCP | An MCP server that lets an AI agent discover supported documentation variants, search TI Processor SDK documentation, read pages and retrieve related assets. | Available |
 | TI Zephyr SDK Documentation MCP | An MCP server that searches and reads the TI Zephyr SDK docs (MSPM0, MSPM33, AM13, AM62L) and the Zephyr project docs, and looks up Kconfig options and C API declarations. See [mcp/zephyr-sdk-docs](mcp/zephyr-sdk-docs/README.md). | Preview |
 | TI Zephyr SDK Agent Skills for MSPM0, MSPM33, AM13 and AM62L | Workflows for the TI Zephyr SDK, from SDK setup and new applications to Kconfig, devicetree, building, flashing, the serial console and twister. | Preview |
+| TI Jacinto SDK Agent Skills for J721E, J721S2, J722S, J742S2 and J784S4 | Workflows for the Jacinto Processor SDK (RTOS with Linux or QNX): version selection, SDK setup, builds, SD card, boot, demos and debugging. | Preview |
+| TI Jacinto SDK Documentation MCP | An MCP server that searches and reads the hosted PSDK RTOS, Linux and QNX docs. See [mcp/jacinto-sdk-docs](mcp/jacinto-sdk-docs/README.md). | Preview |
 | Additional TI platform and software skills | New skill categories contributed by TI teams and the developer community. | Planned / evolving |
 
 ### 1. Linux SDK Agent Skills
@@ -93,6 +96,12 @@ The current catalog includes skills for:
 - Generating a per-board knowledge base from a real build
 
 These skills need no MCP server: they read the docs shipped in the SDK or the published ti-zephyr docs. The category is a preview until all four families are verified on hardware; see the [catalog](docs/CATALOG.md) for its status.
+
+### 4. Jacinto SDK Agent Skills
+
+The `ti-jacinto-sdk-skills` category covers the ADAS SDK on J721E, J721S2, J722S, J742S2 and J784S4 (TDA4x), for releases from ti.com, CICD checkouts from github.com and `repo`-tool dev workareas. It includes choosing and setting up an SDK, host and remote-core builds, QNX, SD card deployment, boot and serial console, vision apps, TIDL, TIOVX, memory map, IPC and multi-experiment debugging, with the `ti-jacinto-sdk-docs` MCP server.
+
+It is a preview: the scripts are tested offline and against real SDK trees, but no SDK build, card write or board run has been verified. See the [Jacinto guide](docs/jacinto-sdk-guide.md).
 
 ---
 
@@ -153,6 +162,15 @@ claude
 
 The script installs the Zephyr SDK skills under `.claude/skills/`, writes a target profile with the SDK and board, and generates the board knowledge base under `.claude/ti-zephyr-facts/` (one build of the TI hello sample). `--sdk` also accepts a west workspace cloned from GitHub; without `--board` the knowledge base is skipped. A rerun keeps installed skills and the profile, including your edits; `--force` replaces them. Ask the agent to get started with the TI Zephyr SDK.
 
+### Set up the Jacinto SDK environment
+
+```bash
+./setup-jacinto-sdk.sh --workspace ~/jacinto-ws --soc j784s4 --track release
+cd ~/jacinto-ws && claude
+```
+
+No SDK is needed to start; pass `--sdk <dir>` for an existing tree. All options are in the [Jacinto guide](docs/jacinto-sdk-guide.md#set-up).
+
 ### Install individual skills or browse the catalog
 
 You can install selected skills without running the full setup:
@@ -185,7 +203,8 @@ The Skills CLI supports multiple coding-agent targets. Select the agent you use 
 ```
 
 The marketplace has one plugin per category. This installs the skills. To add the documentation MCP,
-use the setup script above or follow [docs/install.md](docs/install.md).
+use the setup script above or follow [docs/install.md](docs/install.md). The `ti-jacinto-sdk-skills`
+plugin also starts its own docs MCP server and a routing hook.
 
 ### Install from a local checkout
 
@@ -322,7 +341,7 @@ The repository is organized by category so that teams can contribute and maintai
 - Skills use the open [Agent Skills specification](https://agentskills.io/specification).
 - Skills can be installed into compatible coding agents using the Skills CLI. Actual support depends on the agent and its implementation of the Agent Skills format.
 - MCP integrations require an agent that supports MCP and must be configured for that agent.
-- The full `setup-linux-sdk.sh` and `setup-zephyr-sdk.sh` workflows currently target Claude Code.
+- The full `setup-linux-sdk.sh`, `setup-zephyr-sdk.sh` and `setup-jacinto-sdk.sh` workflows currently target Claude Code.
 - The Zephyr SDK skills need Linux, the SDK's Python venv (Python 3.12 or newer) and, for a west workspace cloned from GitHub, a TI OpenOCD build for AM13 and MSPM33.
 - The Processor SDK Documentation MCP requires Python 3.10 or newer and internet access to the TI documentation source described in its guide.
 

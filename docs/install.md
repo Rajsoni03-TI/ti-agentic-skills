@@ -4,6 +4,7 @@
 |---|---|
 | **Linux setup, no SDK needed** (skills + MCP, workspace `~/ti-linux-workspace`) | `./setup-linux-sdk.sh` |
 | **Linux setup with an installed SDK** (adds profile + KB) | `./setup-linux-sdk.sh --workspace ~/ws --sdk /path/to/sdk` |
+| **Jacinto setup** (skills + profile + MCP) | `./setup-jacinto-sdk.sh --workspace ~/ws --soc <soc> --track <release\|cicd>`, see the [Jacinto guide](jacinto-sdk-guide.md#set-up) |
 | List everything | `npx skills add TexasInstruments/ti-agentic-skills --list` |
 | One skill (online) | `npx skills add TexasInstruments/ti-agentic-skills --skill <name> -a claude-code -y` |
 | Selected skills (online) | repeat `--skill` |
