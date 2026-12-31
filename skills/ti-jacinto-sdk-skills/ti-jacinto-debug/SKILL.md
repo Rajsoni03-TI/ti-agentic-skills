@@ -84,8 +84,15 @@ scripts/debug-run.py <issue> 1 target --batch assets/baseline-commands.txt
 scripts/debug-uart.py <issue> 1 capture --seconds 60          # during a boot
 ```
 
-Run `scripts/target-diag.sh` over SSH for the health report, record the versions and checksums, and
-**measure how often it fails** (step 6). Without a measured rate no fix can be judged.
+For the health report, pipe the script over SSH. It only reads, and nothing is copied to the board (use the
+address from `environment.md`; add this command to the experiment's `commands.md`):
+
+```
+ssh root@<ip> sh -s -- <soc> < scripts/target-diag.sh > <issue>/experiments/experiment_001/evidence/target_diag.txt
+```
+
+Also record the versions and checksums, and **measure how often it fails** (step 6). Without a measured
+rate no fix can be judged.
 
 ### 5. One experiment per hypothesis
 
