@@ -1,0 +1,17 @@
+# Read-only commands for the first look at a Jacinto EVM running Linux. One per line; lines starting
+# with # are skipped. Used with: debug-run.py <issue> <experiment> target --batch assets/baseline-commands.txt
+# Every line is classified by the safety check; none of these changes the board.
+uname -a
+cat /etc/os-release
+cat /proc/cmdline
+cat /proc/device-tree/model
+uptime
+cat /proc/meminfo
+cat /proc/iomem
+cat /proc/interrupts
+lsmod
+mount
+df -h
+grep . /sys/class/remoteproc/*/name /sys/class/remoteproc/*/state /sys/class/remoteproc/*/firmware
+ls -l /lib/firmware
+dmesg

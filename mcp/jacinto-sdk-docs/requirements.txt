@@ -1,0 +1,4 @@
+mcp==1.27.1
+httpx==0.28.1
+beautifulsoup4==4.12.2
+snowballstemmer==2.2.0

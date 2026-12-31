@@ -1,0 +1,27 @@
+# Trial spec for debug-trial.py: one repeatable run of the failing scenario. Copy it into the experiment
+# folder, edit it, and validate it on a known-good and a known-bad case before trusting its verdicts.
+# Format: "key: value" lines, two-space indent. Quote a value that contains '#'.
+
+boot:
+  method: relay              # relay (cold, needs permissions.power_cycle) | reboot (warm) | none
+  ready_seconds: 180         # wait this long for the board after the reset
+  settle_seconds: 10         # wait after SSH answers, before touching the board
+
+workload:                    # leave start empty for a boot-only trial judged from the UART
+  dir: /opt/vision_apps
+  setup: source ./vision_apps_init.sh
+  logger: ""                 # started detached first, for example ./vx_app_arm_remote_log.out
+  start: ./vx_app_arm_ipc.out
+  timeout_seconds: 300
+  poll_seconds: 5
+
+verdict:                     # extended regular expressions, used by grep -E on the board and on the UART text
+  pass_regex: "APP IPC: Done"
+  fail_regex: "Exception at|uTLB|ERROR:"
+  on_timeout: inconclusive   # inconclusive | fail (use fail when the bug is a hang)
+
+files:                       # paths relative to this file; space separated where several
+  push: ""                   # local files copied to /tmp/jdebug on the board before each run
+  before_batch: ""           # commands run on the board before the workload (baseline snapshot)
+  on_fail_batch: ""          # commands run after a failure, before anything resets the board
+  pull: ""                   # board files fetched after each run

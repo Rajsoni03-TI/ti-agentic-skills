@@ -8,6 +8,53 @@
   },
   "plugins": [
     {
+      "name": "ti-jacinto-sdk-skills",
+      "description": "Skills for the TI Jacinto Processor SDK (RTOS with Linux or QNX) on J721E, J721S2, J722S, J742S2 and J784S4: choosing the TI.com release or GitHub CICD track and version, SDK setup, builds, SD card deployment, diagnostics and developer workflows.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-boot-flow",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-debug",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-deploy-sd",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-diagnostic",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-firmware-build",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-generate-kb",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-memory-map",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-qnx-build",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-remote-core-ipc",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-build",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-quick-start",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-select",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-setup-cicd",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-setup-dev",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-sdk-setup-release",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-serial-console",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-tidl-deploy",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-tiovx-kernel",
+        "./skills/ti-jacinto-sdk-skills/ti-jacinto-vision-apps"
+      ],
+      "hooks": {
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/ti-jacinto-sdk-skills/route-reminder.py\""
+              }
+            ]
+          }
+        ]
+      },
+      "mcpServers": {
+        "ti-jacinto-sdk-docs": {
+          "command": "bash",
+          "args": [
+            "${CLAUDE_PLUGIN_ROOT}/mcp/jacinto-sdk-docs/run.sh"
+          ]
+        }
+      }
+    },
+    {
       "name": "ti-linux-sdk-skills",
       "description": "Skills for the TI Processor SDK Linux on Sitara MPUs: SDK setup, kernel and U-Boot builds, Yocto, device tree, boot flow, deployment and diagnostics.",
       "source": "./",

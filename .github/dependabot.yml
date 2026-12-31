@@ -20,6 +20,15 @@ updates:
       mcp-python-deps:
         patterns: ["*"]
   - package-ecosystem: pip
+    directory: /mcp/jacinto-sdk-docs
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "deps"
+    groups:
+      mcp-python-deps:
+        patterns: ["*"]
+  - package-ecosystem: pip
     directory: /tools
     schedule:
       interval: monthly

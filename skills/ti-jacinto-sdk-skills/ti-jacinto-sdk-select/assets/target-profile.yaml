@@ -1,0 +1,28 @@
+# Jacinto target profile. Skills read this first and ask only for what is missing.
+# Copy to <workspace>/.claude/target-profile.yaml and fill in.
+soc: j784s4               # j721e | j721s2 | j722s | j742s2 | j784s4
+track: release            # release (ti.com, any series) | cicd (github.com) | dev (repo-tool workarea); never mix
+hlos: linux               # linux | qnx
+image: adas               # adas only; EdgeAI is out of scope
+versions:                 # always quote: bare 11_02_02_04 parses as the integer 11020204
+  rtos: "11_02_02_04"     # release flow: full 4-field package versions of one series (older ones too, e.g. "10_01_00_04")
+  linux: "11_02_02_05"
+  qnx: null
+  cicd_tag: null          # cicd flow: e.g. "CICD.PSDK.ANALYTICS.12.01.00.01"
+workarea:                 # dev flow only: the repo-tool workarea (paths.psdk_rtos is its root)
+  manifest: null          # manifest file the workarea was initialised with
+  revision: null          # manifest branch or tag
+paths:
+  psdk_rtos: null         # release: extracted ti-processor-sdk-rtos-<soc>-evm-<ver>; cicd: the Processor-SDK-TDA checkout; dev: the workarea
+  psdk_linux: null        # release flow only
+  psdk_qnx: null          # release flow, QNX only
+  qnx_sdp: null           # user-installed QNX SDP (not downloaded by skills)
+board:
+  evm: null               # e.g. J784S4XEVM
+  serial:
+    main: null            # e.g. /dev/ttyUSB2
+    mcu: null
+docs:
+  rtos: null              # filled in from the version rules; see references/version-rules.md
+  linux: null
+  qnx: null

@@ -1,0 +1,165 @@
+name: Jacinto Processor SDK
+category: ti-jacinto-sdk-skills
+description: >
+  Skills for the TI Jacinto Processor SDK (RTOS with Linux or QNX) on J721E, J721S2,
+  J722S, J742S2 and J784S4: choosing the TI.com release or GitHub CICD track and version,
+  SDK setup, builds, SD card deployment, diagnostics and developer workflows.
+status: planned
+license: BSD-3-Clause
+# Added to this category's Claude Code plugin only, never to the other categories.
+plugin:
+  mcpServers:
+    ti-jacinto-sdk-docs:
+      command: bash
+      args: ["${CLAUDE_PLUGIN_ROOT}/mcp/jacinto-sdk-docs/run.sh"]
+  hooks:
+    UserPromptSubmit:
+    - hooks:
+      - type: command
+        command: python3 "${CLAUDE_PLUGIN_ROOT}/hooks/ti-jacinto-sdk-skills/route-reminder.py"
+shared:
+  ti-jacinto-sdk-select:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: resolve-versions.py, dest: scripts/resolve-versions.py}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-sdk-setup-release:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: resolve-versions.py, dest: scripts/resolve-versions.py}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: verify-setup.sh, dest: scripts/verify-setup.sh}
+  - {src: verify-sha256.sh, dest: scripts/verify-sha256.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-sdk-setup-cicd:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: resolve-versions.py, dest: scripts/resolve-versions.py}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: verify-setup.sh, dest: scripts/verify-setup.sh}
+  - {src: verify-sha256.sh, dest: scripts/verify-sha256.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-sdk-setup-dev:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: resolve-versions.py, dest: scripts/resolve-versions.py}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: workarea-info.py, dest: scripts/workarea-info.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-sdk-quick-start:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: resolve-versions.py, dest: scripts/resolve-versions.py}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-sdk-build:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: target-profile.yaml, dest: assets/target-profile.yaml}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: build-log-summary.sh, dest: scripts/build-log-summary.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-deploy-sd:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: sd-check.py, dest: scripts/sd-check.py}
+  - {src: sd-install-plan.py, dest: scripts/sd-install-plan.py}
+  - {src: sd-verify.sh, dest: scripts/sd-verify.sh}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-diagnostic:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  - {src: target-diag.sh, dest: scripts/target-diag.sh}
+  ti-jacinto-debug:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  - {src: target-diag.sh, dest: scripts/target-diag.sh}
+  - {src: serial-ports.py, dest: scripts/serial-ports.py}
+  - {src: build-log-summary.sh, dest: scripts/build-log-summary.sh}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  ti-jacinto-generate-kb:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: gen-sdk-facts.py, dest: scripts/gen-sdk-facts.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-firmware-build:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: build-log-summary.sh, dest: scripts/build-log-summary.sh}
+  - {src: fw-plan.py, dest: scripts/fw-plan.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-qnx-build:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: build-log-summary.sh, dest: scripts/build-log-summary.sh}
+  - {src: qnx-plan.py, dest: scripts/qnx-plan.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: sd-check.py, dest: scripts/sd-check.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-boot-flow:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: version-rules.md, dest: references/version-rules.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: boot-files.py, dest: scripts/boot-files.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-serial-console:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: serial-ports.py, dest: scripts/serial-ports.py}
+  - {src: serial-capture.py, dest: scripts/serial-capture.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-vision-apps:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: evm-boot.md, dest: references/evm-boot.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: demo-inventory.py, dest: scripts/demo-inventory.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-tiovx-kernel:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: kernel-wiring.py, dest: scripts/kernel-wiring.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-tidl-deploy:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: tidl-models-check.py, dest: scripts/tidl-models-check.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-memory-map:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: gen-sdk-facts.py, dest: scripts/gen-sdk-facts.py}
+  - {src: memmap-check.py, dest: scripts/memmap-check.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
+  ti-jacinto-remote-core-ipc:
+  - {src: soc-matrix.md, dest: references/soc-matrix.md}
+  - {src: jacinto-env.sh, dest: scripts/jacinto-env.sh}
+  - {src: show-config.sh, dest: scripts/show-config.sh}
+  - {src: ipc-cores.py, dest: scripts/ipc-cores.py}
+  - {src: jacinto_sdk.py, dest: scripts/jacinto_sdk.py}
+  - {src: mcp-usage.md, dest: references/mcp-usage.md}
