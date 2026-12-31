@@ -17,7 +17,7 @@ KEYWORDS = re.compile(
     re.IGNORECASE,
 )
 # The same repository ships Sitara and Zephyr skills; their users share words such as "evm".
-JACINTO_ONLY = re.compile(r"\b(jacinto|tda4\w*|j7\d\d\w*|tiovx|tidl|vision app|vx_app|sdk_builder)\b", re.IGNORECASE)
+JACINTO_ONLY = re.compile(r"\b(jacinto|processor-sdk-tda|tda4\w*|j7\d\d\w*|tiovx|tidl|vision app|vx_app|sdk_builder)\b", re.IGNORECASE)
 OTHER_FAMILIES = re.compile(r"\b(sitara|am\d{2}\w*|mspm\w*|zephyr)\b", re.IGNORECASE)
 
 try:

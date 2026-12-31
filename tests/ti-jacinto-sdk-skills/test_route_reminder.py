@@ -11,6 +11,7 @@ HOOK = Path(__file__).resolve().parents[2] / "hooks/ti-jacinto-sdk-skills/route-
 CASES = [
     ("build the sdk for j784s4", True),
     ("set up release 10.01 for TDA4VM", True),
+    ("orient me in ~/Processor-SDK-TDA as if it were an am62a tree", True),
     ("my EVM shows nothing on the serial console", True),
     ("does my TDA4VM evm boot like an AM62 one?", True),
     ("boot my AM62P EVM", False),
