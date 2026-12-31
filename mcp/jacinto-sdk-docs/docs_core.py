@@ -260,6 +260,9 @@ def list_versions(device):
 
 # --- searchindex.js -------------------------------------------------------------------------
 
+_JS_KEY_RE = re.compile(r'("(?:[^"\\]|\\.)*")|([{,])\s*([A-Za-z0-9_$]+)\s*(?=:)')
+
+
 def parse_searchindex(raw):
     """Parse the text of a Sphinx searchindex.js into the dict it passes to Search.setIndex."""
     text = raw.decode("utf-8", errors="replace") if isinstance(raw, (bytes, bytearray)) else raw
@@ -273,8 +276,13 @@ def parse_searchindex(raw):
         body = body[:-1]
     try:
         data = json.loads(body)
-    except ValueError as exc:
-        raise DocsError(f"searchindex.js is not valid JSON: {exc}") from exc
+    except ValueError:
+        # Older Sphinx releases write a JavaScript object with bare keys. Strings are matched
+        # first so that nothing inside them is rewritten.
+        try:
+            data = json.loads(_JS_KEY_RE.sub(lambda m: m[1] or f'{m[2]}"{m[3]}"', body))
+        except ValueError as exc:
+            raise DocsError(f"searchindex.js is not valid JSON: {exc}") from exc
     if not isinstance(data, dict) or "docnames" not in data:
         raise DocsError("searchindex.js has no docnames")
     return data

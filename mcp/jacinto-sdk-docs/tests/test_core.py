@@ -63,6 +63,10 @@ def test_parse():
     check("parse tolerates a leading comment/prefix", len(c.Index(c.parse_searchindex(b"/* x */\n" + js(OLD)))) == 4)
     expect_error("reject non-sphinx text", c.parse_searchindex, b"<html>404</html>", contains="Search.setIndex")
     expect_error("reject bad json", c.parse_searchindex, b"Search.setIndex({bad json})", contains="not valid JSON")
+    bare = c.parse_searchindex(b'Search.setIndex({docnames:["a","b"],titles:["x {y:1}","z"],terms:{boot:[0,1],'
+                               b'"c7x":1,12:0},titleterms:{}})')
+    check("parse older bare-key index, strings untouched",
+          bare["titles"][0] == "x {y:1}" and sorted(bare["terms"]) == ["12", "boot", "c7x"], bare)
     expect_error("reject index without docnames", c.parse_searchindex, b'Search.setIndex({"x": 1})', contains="docnames")
 
 
