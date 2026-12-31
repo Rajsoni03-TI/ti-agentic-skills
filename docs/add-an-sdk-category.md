@@ -23,6 +23,28 @@ Example for an SDK called `foo`: folder `ti-foo-sdk-skills`, skills `ti-foo-buil
 7. Open a PR. Commits need a sign-off (`git commit -s`).
 8. Release with tag `ti-<sdk>-sdk-skills/v0.1.0`.
 
+## A docs MCP server or a hook for one category
+
+All plugins share the repository root, so a root `.mcp.json` or `hooks/hooks.json` would load with every
+category and `tools/validate.py` rejects it. Put the server under `mcp/<name>/`, the hook script under
+`hooks/<category>/`, and declare them in the registry file:
+
+```yaml
+plugin:
+  mcpServers:
+    ti-foo-sdk-docs:
+      command: bash
+      args: ["${CLAUDE_PLUGIN_ROOT}/mcp/foo-sdk-docs/run.sh"]
+  hooks:
+    UserPromptSubmit:
+    - hooks:
+      - type: command
+        command: python3 "${CLAUDE_PLUGIN_ROOT}/hooks/ti-foo-sdk-skills/route.py"
+```
+
+`tools/build.py` copies the block into that category's marketplace entry only. A hook runs on every prompt of
+a user who enabled the plugin, so keep it silent for prompts about other TI families.
+
 ## Rules that keep it scalable
 
 - One category per SDK. Do not create categories for single skills or temporary subsets.

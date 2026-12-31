@@ -14,7 +14,7 @@ import json
 import os
 import sys
 
-from common import ROOT, parse_frontmatter, registries, skills_in_category
+from common import PLUGIN_KEYS, ROOT, parse_frontmatter, registries, skills_in_category
 
 OWNER = {"name": "Texas Instruments Incorporated"}
 
@@ -29,13 +29,19 @@ def build_marketplace(regs):
         skills = skills_in_category(category)
         if not skills:
             continue
-        plugins.append({
+        plugin = {
             "name": category,
             "description": reg["description"].strip().split("\n")[0],
             "source": "./",
             "strict": False,
             "skills": [skill_path(category, s) for s in skills],
-        })
+        }
+        # hooks and mcpServers are declared per category: at the repo root they would
+        # load with every plugin, because all plugins share the root as their source.
+        for key in PLUGIN_KEYS:
+            if (reg.get("plugin") or {}).get(key):
+                plugin[key] = reg["plugin"][key]
+        plugins.append(plugin)
     return {
         "name": "ti-agentic-skills",
         "owner": OWNER,

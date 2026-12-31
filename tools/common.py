@@ -16,6 +16,8 @@ REGISTRY_DIR = os.path.join(ROOT, "registry")
 SHARED_DIR = os.path.join(ROOT, "shared")
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# Keys a registry's `plugin:` block may add to its marketplace entry.
+PLUGIN_KEYS = ("hooks", "mcpServers")
 
 
 def load_yaml(path):

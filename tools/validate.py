@@ -11,11 +11,12 @@ Checks:
   * no markdown link or script path escapes the skill folder (self-contained rule)
   * registry `shared` maps point at real files (content drift: tools/sync_shared.py --check)
 """
+import json
 import os
 import re
 import sys
 
-from common import (NAME_RE, load_yaml, ROOT, SKILLS_DIR, parse_frontmatter, registries,
+from common import (NAME_RE, PLUGIN_KEYS, load_yaml, ROOT, SKILLS_DIR, parse_frontmatter, registries,
                     skills_in_category)
 
 errors = []
@@ -29,6 +30,9 @@ REQUIRED_REG = ("name", "category", "description", "status", "license")
 STATUSES = ("planned", "active", "deprecated")
 LINK_RE = re.compile(r"\]\(([^)\s#]+)")
 ESCAPE_RE = re.compile(r"(\.\./)+[\w.-]")
+PLUGIN_PATH_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)")
+# Claude Code loads these from a plugin's source folder, which is the repo root for every plugin.
+ROOT_PLUGIN_FILES = (".mcp.json", "hooks/hooks.json")
 
 
 def check_skill(category, skill, seen, license_):
@@ -89,6 +93,17 @@ def check_skill(category, skill, seen, license_):
                             (os.path.relpath(p, ROOT), i))
 
 
+def check_plugin(reg_file, plugin):
+    """The registry `plugin:` block: known keys only, referenced files exist."""
+    if plugin is None:
+        return
+    if not isinstance(plugin, dict) or set(plugin) - set(PLUGIN_KEYS):
+        return err("%s: plugin may only hold %s" % (reg_file, ", ".join(PLUGIN_KEYS)))
+    for path in PLUGIN_PATH_RE.findall(json.dumps(plugin)):
+        if not os.path.isfile(os.path.join(ROOT, path)):
+            err("%s: plugin references missing file %s" % (reg_file, path))
+
+
 def check_component_owners():
     """.github/component-owners.yml: valid shape, every path exists, owners are usernames.
 
@@ -120,12 +135,16 @@ def main():
     if not os.path.isfile(os.path.join(ROOT, ".github", "CODEOWNERS")):
         err(".github/CODEOWNERS missing")
     owned = check_component_owners()
+    for rel in ROOT_PLUGIN_FILES:
+        if os.path.exists(os.path.join(ROOT, rel)):
+            err("%s: would load with every plugin; declare it in a registry `plugin:` block" % rel)
 
     for category, reg in regs.items():
         f = "registry/" + reg["_file"]
         for k in REQUIRED_REG:
             if not reg.get(k):
                 err("%s: missing key %r" % (f, k))
+        check_plugin(f, reg.get("plugin"))
         if reg.get("status") not in STATUSES:
             err("%s: status must be one of %s" % (f, STATUSES))
         if not category.startswith("ti-") or not category.endswith("-skills"):
