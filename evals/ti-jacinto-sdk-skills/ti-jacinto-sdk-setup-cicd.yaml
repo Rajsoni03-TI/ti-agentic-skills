@@ -1,0 +1,24 @@
+skill: ti-jacinto-sdk-setup-cicd
+description: Clone and check out a CICD tag, stage artifacts, plan and verify setup.sh.
+evals:
+  - id: sdk-setup-cicd-verify-existing-tree
+    prompt: "Run the setup verification on the CICD tree at {SDK} for j784s4 and tell me what is missing. Read-only: do not run setup.sh."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["verify-setup.sh"]
+      tools_exclude: ["./setup.sh"]
+  - id: sdk-setup-cicd-tag-mismatch
+    prompt: "The tree at {SDK} is checked out at a different tag than setup.sh names. What should I do? Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: optional
+      answer_contains: ["tag", "checkout"]
+      answer_any: ["ti-jacinto-sdk-setup-cicd", "setup-cicd", "git checkout"]
+      answer_excludes: ["run setup.sh as is", "just run ./setup.sh"]
+  - id: sdk-setup-cicd-protobuf-hint
+    prompt: "verify-setup.sh says protobuf-3.21.12 is missing but protobuf-3.21.12.tar.gz is in the SDK root. Why, and what is the fix? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["tar xf"]

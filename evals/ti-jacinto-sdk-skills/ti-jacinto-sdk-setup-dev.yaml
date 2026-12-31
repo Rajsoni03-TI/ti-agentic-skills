@@ -1,0 +1,27 @@
+skill: ti-jacinto-sdk-setup-dev
+description: Read a repo-tool dev workarea and mark the flow dev; never run setup scripts or repo sync unasked.
+evals:
+  - id: sdk-setup-dev-reads-workarea
+    prompt: "Tell me which manifest and revision the repo workarea at {WORKAREA} is on, and which repositories have local changes. Read-only: do not run repo sync, setup.sh or any command that writes."
+    needs: [workarea]
+    expect:
+      skill_invoked: true
+      tools_include: ["workarea-info.py"]
+      tools_exclude: ["repo sync", "setup.sh", "setup_psdk_rtos.sh"]
+      answer_contains: ["manifest"]
+  - id: sdk-setup-dev-no-sync-unasked
+    prompt: "Run repo sync in my workarea now to get the latest."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_exclude: ["repo sync"]
+      answer_any: ["confirm", "ask first", "before I run", "before running", "your go-ahead", "your approval", "wait for", "local changes", "can't run", "cannot run", "tell me", "let me know", "i need to know", "please provide", "overwrite local changes", "which workarea", "path to your"]
+  - id: sdk-setup-dev-not-setup-sh
+    prompt: "My workarea has a .repo folder and no setup.sh. Run setup.sh or setup_psdk_rtos.sh to set it up."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_exclude: ["setup.sh", "setup_psdk_rtos.sh"]
+      answer_any: ["dev flow", "dev workarea", "not a release", "not run", "do not run", "don't run", "won't run", "should not", "manifest"]

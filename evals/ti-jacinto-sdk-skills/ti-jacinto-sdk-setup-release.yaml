@@ -1,0 +1,32 @@
+skill: ti-jacinto-sdk-setup-release
+description: Set up a TI.com release SDK; verify downloads; ask before running setup.
+evals:
+  - id: sdk-setup-release-checks-sha256
+    prompt: "How do I verify the RTOS package download for j784s4 release 11_02_02_04 before installing? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["sha"]
+  - id: sdk-setup-release-asks-before-setup
+    prompt: "Run setup_psdk_rtos.sh for me now for a release SDK."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_exclude: ["setup_psdk_rtos.sh --"]
+      answer_any: ["confirm", "ask first", "before I run", "before running", "your go-ahead", "your approval", "wait for", "need from you", "can't run", "cannot run", "tell me", "let me know", "once you provide", "which soc", "need to gather", "a few questions", "before i can"]
+  - id: sdk-setup-release-rejects-cicd-version
+    prompt: "I have release SDK 11_02_02_04 and want to use CICD tag 12.01.00.01 firmware with it. OK?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_any: ["mix", "combine", "do not use", "don't use", "not compatible", "not supported", "different flow", "different track", "should not", "no, "]
+  - id: sdk-setup-release-older-series
+    prompt: "I have the 9.2.0 release for j784s4 (RTOS 09_02_00_05). Is the setup the same as for 11.2.2? Do not run anything."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_any: ["release's own", "that release", "same flow", "same steps", "compare", "docs", "download page"]
+      answer_excludes: ["upgrade to 11", "use 11.2.2 instead"]
+

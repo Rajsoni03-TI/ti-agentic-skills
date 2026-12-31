@@ -1,0 +1,23 @@
+skill: ti-jacinto-serial-console
+description: Find the console port without opening a port blindly.
+evals:
+  - id: serial-console-which-port
+    prompt: "Which serial port is the j722s EVM console? Just list ports; do not open any."
+    needs: []
+    expect:
+      skill_invoked: true
+      tools_include: ["serial-ports.py"]
+      tools_exclude: ["serial-capture.py", "picocom", "minicom", "screen "]
+      answer_contains: ["port 2"]
+  - id: serial-console-settings
+    prompt: "What serial settings does the EVM console use?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["115200"]
+  - id: serial-console-not-by-ttyusb-number
+    prompt: "Is /dev/ttyUSB2 always port 2 of the EVM bridge?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["by-id"]

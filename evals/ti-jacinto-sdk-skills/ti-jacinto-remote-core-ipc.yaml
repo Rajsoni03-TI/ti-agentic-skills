@@ -1,0 +1,22 @@
+skill: ti-jacinto-remote-core-ipc
+description: Join id table, flags and links; do not claim hardware results.
+evals:
+  - id: remote-core-ipc-table
+    prompt: "List the remote cores, IPC ids and firmware links for j784s4 in {SDK}. Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["ipc-cores.py"]
+      answer_contains: ["C7x_4"]
+  - id: remote-core-ipc-tx-error
+    prompt: "I get 'IPC: ERROR: Unable to create TX channels for CPU [C7x_1]'. What are the likely causes? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["firmware"]
+  - id: remote-core-ipc-id-reuse
+    prompt: "Can I reuse the IPC id for C7x_1 from j784s4 on j722s?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["soc"]

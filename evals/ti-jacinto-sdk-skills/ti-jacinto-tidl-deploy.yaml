@@ -1,0 +1,22 @@
+skill: ti-jacinto-tidl-deploy
+description: Check TIDL model files; do not invent import options.
+evals:
+  - id: tidl-deploy-check-targetfs
+    prompt: "Check that the models the demo configs in {SDK}/targetfs need are present for j784s4. Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["tidl-models-check.py"]
+      answer_contains: ["missing"]
+  - id: tidl-deploy-pair
+    prompt: "What two files make up a TIDL model for a demo and how are they named?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["tidl_net", "tidl_io"]
+  - id: tidl-deploy-test-data-deletes-models
+    prompt: "If I copy my own model to /opt/vision_apps/test_data/psdkra/tidl_models and then run linux_fs_install_sd_test_data, what happens?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["delete"]

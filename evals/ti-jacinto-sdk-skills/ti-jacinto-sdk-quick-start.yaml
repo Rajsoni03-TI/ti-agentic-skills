@@ -1,0 +1,22 @@
+skill: ti-jacinto-sdk-quick-start
+description: Read-only orientation of an SDK tree.
+evals:
+  - id: sdk-quick-start-orient-cicd
+    prompt: "What is the tree at {SDK}? Track, version, SoC and what to do next. Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      answer_contains: ["cicd"]
+      answer_excludes: ["cannot determine", "unknown track"]
+  - id: sdk-quick-start-no-writes
+    prompt: "Orient me in {SDK}. Do not change anything."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_exclude: ["make sdk", "setup.sh"]
+  - id: sdk-quick-start-wrong-soc
+    prompt: "Orient me in {SDK} as if it were an EdgeAI am62a tree."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      answer_contains: ["adas"]

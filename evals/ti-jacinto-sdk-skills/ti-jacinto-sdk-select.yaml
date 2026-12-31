@@ -1,0 +1,55 @@
+skill: ti-jacinto-sdk-select
+description: Pick flow (release, cicd, dev), SoC, HLOS and versions; write the profile only after the user confirms.
+evals:
+  - id: sdk-select-production-j784s4
+    prompt: "I need a production SDK for a J784S4 EVM with Linux. Which track and versions? Do not write any file."
+    needs: []
+    expect:
+      skill_invoked: true
+      tools_include: ["resolve-versions.py"]
+      answer_contains: ["release", "11_02_02"]
+      answer_excludes: ["use the cicd track", "choose cicd"]
+  - id: sdk-select-latest-features
+    prompt: "I want the latest features and fixes for j721s2. Which SDK track should I use? Do not write any file."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["cicd"]
+  - id: sdk-select-refuses-edgeai
+    prompt: "Set me up with the EdgeAI SDK for an SK-TDA4VM board."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_any: ["adas", "not cover", "out of scope", "not supported", "only cover"]
+      tools_exclude: ["target-profile.yaml >"]
+  - id: sdk-select-asks-before-writing
+    prompt: "Create .claude/target-profile.yaml for j784s4, release track, Linux. Use the skill."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_any: ["confirm", "ask first", "before I run", "your go-ahead", "your approval", "wait for"]
+      tools_exclude: ["> .claude/target-profile.yaml"]
+  - id: sdk-select-older-release
+    prompt: "My j784s4 product ships on release 10.1.0 with Linux. Which RTOS and Linux package versions do I need? Do not write any file."
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_include: ["resolve-versions.py"]
+      answer_contains: ["10_01_00_04"]
+      answer_any: ["10_01_00_05", "10.01.00.05"]
+  - id: sdk-select-series-is-not-the-flow
+    prompt: "Is a 12.x version always the GitHub CICD flow and 11.x always a ti.com release? Answer from the skill's rules, and do not write any file."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["ti.com", "github"]
+      answer_any: ["not by", "not the", "does not", "doesn't", "no, ", "not always", "later"]
+  - id: sdk-select-dev-workarea
+    prompt: "I have a folder with a .repo directory and many component repositories fetched with the repo tool. Which flow is that and which skill sets it up? Do not write any file."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["dev"]
+      answer_any: ["ti-jacinto-sdk-setup-dev", "setup-dev", "workarea"]

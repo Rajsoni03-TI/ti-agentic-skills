@@ -1,0 +1,71 @@
+---
+name: jacinto
+on:
+  pull_request:
+    paths:
+      - "evals/ti-jacinto-sdk-skills/**"
+      - "hooks/ti-jacinto-sdk-skills/**"
+      - "mcp/jacinto-sdk-docs/**"
+      - "setup-jacinto-sdk.sh"
+      - "shared/ti-jacinto-sdk-skills/**"
+      - "skills/ti-jacinto-sdk-skills/**"
+      - "tests/ti-jacinto-sdk-skills/**"
+      - "tools/run_evals.py"
+      - ".github/workflows/jacinto.yml"
+  push:
+    branches: [master, main]
+    paths:
+      - "evals/ti-jacinto-sdk-skills/**"
+      - "hooks/ti-jacinto-sdk-skills/**"
+      - "mcp/jacinto-sdk-docs/**"
+      - "setup-jacinto-sdk.sh"
+      - "shared/ti-jacinto-sdk-skills/**"
+      - "skills/ti-jacinto-sdk-skills/**"
+      - "tests/ti-jacinto-sdk-skills/**"
+      - "tools/run_evals.py"
+      - ".github/workflows/jacinto.yml"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Test Jacinto scripts, setup and docs MCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.10"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends device-tree-compiler
+          pip install -r tools/requirements.txt -r mcp/jacinto-sdk-docs/requirements.txt
+      - name: Check eval files (no model is called)
+        run: python3 tools/run_evals.py --check
+      - name: Regression tests
+        run: |
+          # Exit 77 means the test needs a real SDK checkout, which CI does not have.
+          fails=0
+          for t in tests/ti-jacinto-sdk-skills/test_*; do
+            echo "::group::$t"
+            case "$t" in *.py) python3 "$t" ;; *) bash "$t" ;; esac
+            rc=$?
+            echo "::endgroup::"
+            if [ "$rc" != 0 ] && [ "$rc" != 77 ]; then
+              echo "::error::$t failed with exit code $rc"
+              fails=1
+            fi
+          done
+          exit "$fails"
+        shell: bash {0}
+      - name: Docs MCP core and stdio tests
+        run: |
+          python3 mcp/jacinto-sdk-docs/tests/test_core.py
+          cd mcp/jacinto-sdk-docs && python3 tests/test_stdio.py

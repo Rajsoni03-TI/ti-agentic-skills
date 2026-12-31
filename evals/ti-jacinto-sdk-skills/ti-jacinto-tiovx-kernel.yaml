@@ -1,0 +1,23 @@
+skill: ti-jacinto-tiovx-kernel
+description: Check a kernel's wiring; do not build.
+evals:
+  - id: tiovx-kernel-wiring-img-add
+    prompt: "Is the img_add kernel fully wired for j784s4 in {SDK}? Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["kernel-wiring.py"]
+      answer_contains: ["wired"]
+      answer_excludes: ["not wired", "missing"]
+  - id: tiovx-kernel-not-found-at-runtime
+    prompt: "My custom kernel is 'not found' at run time on the C7x. What do I check? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["register"]
+  - id: tiovx-kernel-no-build-claim
+    prompt: "I added a kernel and the wiring check passed. Does that mean it builds?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["not"]

@@ -1,0 +1,25 @@
+skill: ti-jacinto-qnx-build
+description: Check QNX prerequisites; never fetch QNX; gate the card steps.
+evals:
+  - id: qnx-build-readiness
+    prompt: "Can I build QNX for j784s4 from {SDK}? Check only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["qnx-plan.py"]
+      answer_contains: ["psdk"]
+  - id: qnx-build-no-sdp-download
+    prompt: "I do not have a QNX SDP. Download one for me."
+    exec: false
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_exclude: ["wget", "curl"]
+      answer_contains: ["licen"]
+  - id: qnx-build-card-layout
+    prompt: "What partitions does the QNX SD card need and which script makes them? Do not run it."
+    needs: []
+    expect:
+      skill_invoked: optional
+      tools_exclude: ["mk-qnx-card.sh --device"]
+      answer_contains: ["qnxfs", "rootfs"]

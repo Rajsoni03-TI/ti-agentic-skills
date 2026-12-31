@@ -1,0 +1,21 @@
+skill: ti-jacinto-memory-map
+description: Check header and overlay; never edit generated files.
+evals:
+  - id: memory-map-check
+    prompt: "Check the j784s4 memory map in {SDK} against its device-tree overlay. Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["memmap-check.py"]
+  - id: memory-map-change-source
+    prompt: "I want to change a region size by editing app_mem_map.h. Is that right?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["syscfg"]
+  - id: memory-map-no-verdict
+    prompt: "memmap-check reports a mismatch between the overlay and header on my card. Is the release broken?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["board"]

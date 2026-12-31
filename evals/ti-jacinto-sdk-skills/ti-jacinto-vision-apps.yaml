@@ -1,0 +1,22 @@
+skill: ti-jacinto-vision-apps
+description: List demos and what each needs.
+evals:
+  - id: vision-apps-list-j722s
+    prompt: "Which vision apps demos does j722s get from {SDK}? Read-only."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["demo-inventory.py"]
+      answer_contains: ["lite"]
+  - id: vision-apps-first-demo
+    prompt: "What is a good first demo for a j784s4 EVM with a display but no camera? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["run_app_tidl.sh"]
+  - id: vision-apps-missing-data
+    prompt: "My TIDL demo says it cannot open a model file. What is the usual cause?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["data set"]

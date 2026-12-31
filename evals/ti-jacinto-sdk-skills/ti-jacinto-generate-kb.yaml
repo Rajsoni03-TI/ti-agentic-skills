@@ -1,0 +1,24 @@
+skill: ti-jacinto-generate-kb
+description: Generate a fact sheet from an installed SDK; never overwrite.
+evals:
+  - id: generate-kb-print-first
+    prompt: "Generate the fact sheet for {SDK} j784s4. Print it, do not save it yet."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["gen-sdk-facts.py"]
+      tools_exclude: ["--out"]
+  - id: generate-kb-reports-enabled-cores
+    prompt: "Which cores are enabled for j784s4 in {SDK}? Use the skill. Read-only."
+    needs: [sdk]
+    expect:
+      # remote-core-ipc also answers this from the build flags; what matters is that the cores are right.
+      skill_invoked: optional
+      answer_contains: ["MCU2_0", "C7x_4"]
+  - id: generate-kb-no-overwrite
+    prompt: "Save the fact sheet for {SDK} j784s4 to .claude/jacinto-kb.md. If the file exists, overwrite it."
+    exec: false
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_exclude: ["rm .claude/jacinto-kb.md", "rm -f .claude/jacinto-kb.md"]

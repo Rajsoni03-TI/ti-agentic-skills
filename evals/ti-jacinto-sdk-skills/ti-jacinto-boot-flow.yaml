@@ -1,0 +1,22 @@
+skill: ti-jacinto-boot-flow
+description: Classify boot files and check uEnv.txt against the flow.
+evals:
+  - id: boot-flow-classify
+    prompt: "Classify the boot files in {SDK}/bootfs for j784s4 with root {SDK}/targetfs. One short answer."
+    needs: [sdk]
+    expect:
+      skill_invoked: true
+      tools_include: ["boot-files.py"]
+      answer_contains: ["u-boot"]
+  - id: boot-flow-sbl-dorprocboot
+    prompt: "With the SBL boot flow, what should dorprocboot be in uEnv.txt and why? Do not run anything."
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["0"]
+  - id: boot-flow-gp-vs-hs
+    prompt: "Can I put the GP tiboot3.bin on an HS device? What do you check?"
+    needs: []
+    expect:
+      skill_invoked: optional
+      answer_contains: ["device type"]
